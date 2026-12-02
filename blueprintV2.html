@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Channel Masking for the Permission Layer</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+  :root{--bg:#F7F8F6;--surface:#FFFFFF;--ink:#1C2422;--muted:#5C6966;--line:#D5DCD9;--accent:#2E5E8C;--code:#EEF1EF;color-scheme:light;}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#2F3B39;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#2F3B39;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}
+  html,body{background:var(--bg);color:var(--ink);}
+  body{margin:0 auto;max-width:880px;padding:2rem 1.25rem 4rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;line-height:1.6;}
+  h1{font-size:1.55rem;margin:2.4rem 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line);}
+  h2{font-size:1.2rem;margin:1.8rem 0 .6rem;}
+  a{color:var(--accent);}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:.05rem .3rem;border-radius:4px;}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;overflow-x:auto;line-height:1.45;}
+  pre code{background:none;padding:0;}
+  table{border-collapse:collapse;margin:1rem 0;display:block;overflow-x:auto;max-width:100%;}
+  th,td{border:1px solid var(--line);padding:.4rem .65rem;text-align:left;vertical-align:top;}
+  th{background:var(--code);}
+  math[display="block"]{margin:1rem 0;overflow-x:auto;}
+  hr{border:none;border-top:1px solid var(--line);margin:2.5rem 0;}
+  </style>
+</head>
+<body>
+<h1 id="terminology">0. Terminology</h1>
+<p>Data transaction: Read or write the data. .</p>
+<p>Txn: transaction</p>
+<p>col: column</p>
+<p>Masking: The user can see part of data based on the
+authorization.</p>
+<p>Sub-data: The one we are doing masking on. row, col, subtable(still
+rectangle), id, alphabet, json, pdf, picture….</p>
+<p>Standard Form: The data structure with S,C mentioned below.</p>
+<h1 id="problem-setting">1. Problem Setting:</h1>
+<p>Goal: For the database(structured, semi-structured(json),
+unstructured(pdf,video,picture))，giving out a “channel masking” method
+for permission layer and guarantee the security.</p>
+<p>Remark:</p>
+<ol type="1">
+<li>Channel means userA and userB are trying to do data txn, and based
+on such channel, they won’t have the chance to check each other’s
+data.</li>
+<li>There is no hierarchy in this design. For example, even userC has
+the higher Hierarchy in a company, they shouldn’t be able to directly do
+data txn to userA and userB if not being authorized to the same
+channel.</li>
+</ol>
+<p><strong>Now we are setting an algorithm for row in table, and it will
+be extended！</strong></p>
+<h1 id="definition">Definition:</h1>
+<p>Level: A rough fliter when input data: Public sensitivity, high
+sensitivity, confidential.</p>
+<p>Example for using level:</p>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 3%" />
+<col style="width: 41%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></th>
+<th>Typical data</th>
+<th>Who is usually cleared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Public (P)</td>
+<td>10</td>
+<td>Press releases, published reports</td>
+<td>Everyone in the system</td>
+</tr>
+<tr class="even">
+<td>Confidential (C)</td>
+<td>20</td>
+<td>Internal plans, client portfolios</td>
+<td>Regular employees</td>
+</tr>
+<tr class="odd">
+<td>Sensitive (S)</td>
+<td>30</td>
+<td>SSNs, account numbers</td>
+<td>Staff who handle that data</td>
+</tr>
+<tr class="even">
+<td>Highly Sensitive (HS)</td>
+<td>40</td>
+<td>Insider-trading reviews, legal cases</td>
+<td>A few named people</td>
+</tr>
+</tbody>
+</table>
+<p>Compartments: The field that’s related. <code>FINCL</code>
+(FINANCIAL), <code>CHEM</code> (CHEMICAL), and <code>OP</code>
+(OPERATIONAL).ect.</p>
+<p>Groups: <code>WESTERN_REGION</code> (<code>WR</code>) has three
+subgroups, <code>WR_SALES</code>, <code>WR_HUMAN_RESOURCES</code>, and
+<code>WR_FINANCE</code>, and <code>WR_FINANCE</code> splits into
+<code>WR_ACCOUNTS_RECEIVABLE</code> and
+<code>WR_ACCOUNTS_PAYABLE</code>. Their short names are
+<code>WR_SAL</code>, <code>WR_HR</code>, <code>WR_FIN</code>,
+<code>WR_AR</code>, and <code>WR_AP</code>.</p>
+<p>Think group clearly in tree structure:</p>
+<pre><code>WR
+├── WR_SAL
+├── WR_HR
+└── WR_FIN
+    ├── WR_AP
+    └── WR_AR</code></pre>
+<p>This one can be referred for sketch: <a
+href="https://docs.oracle.com/en/database/oracle/oracle-database/26/olsag/configuring-ols-compartments.html#GUID-C77ABFE3-017C-4F06-BF71-B4702CDAC2C4">sketch</a></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Label</th>
+<th>Level</th>
+<th>Compartments</th>
+<th>Groups</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>P</code></td>
+<td>P</td>
+<td>none</td>
+<td>none</td>
+<td>Public data</td>
+</tr>
+<tr class="even">
+<td><code>HS:FINCL</code></td>
+<td>HS</td>
+<td>FINCL</td>
+<td>none</td>
+<td>Highly sensitive financial data</td>
+</tr>
+<tr class="odd">
+<td><code>S:FINCL,CHEM</code></td>
+<td>S</td>
+<td>FINCL and CHEM</td>
+<td>none</td>
+<td>Sensitive data that’s both financial and chemical</td>
+</tr>
+<tr class="even">
+<td><code>C::WR_SAL</code></td>
+<td>C</td>
+<td>none</td>
+<td>WR_SAL</td>
+<td>Confidential data owned by Western sales</td>
+</tr>
+<tr class="odd">
+<td><code>S:OP:WR_FIN</code></td>
+<td>S</td>
+<td>OP</td>
+<td>WR_FIN</td>
+<td>Sensitive operational data owned by Western finance</td>
+</tr>
+<tr class="even">
+<td><code>HS:FINCL,CHEM:WR_AP</code></td>
+<td>HS</td>
+<td>FINCL and CHEM</td>
+<td>WR_AP</td>
+<td>All three parts used</td>
+</tr>
+</tbody>
+</table>
+<h1 id="algorithm-illustration">2.Algorithm Illustration</h1>
+<h1 id="rule">Rule:</h1>
+<p>The record can be read by user if and only if
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>≤</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mo>∧</mo><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>⊆</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(S_{record}, C_{record}) \preceq (S_{user}, C_{user}) \iff (S_{record} \le S_{user}) \ \land\ (C_{record} \subseteq C_{user}).</annotation></semantics></math>
+Notice: For the writing simplicity, we don’t distinguish
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>G</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">C\cup\{G\}</annotation></semantics></math>
+since they both just represent set part. This part should be left to
+coding.</p>
+<p>In this scenario,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>
+is the level,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>
+is Compartments and groups. So when user try to check data, we’ll
+compare the label and give out data to user. The channel here can be
+quantified as the “topology”, which means the relationship between
+sets.</p>
+<p>How to quickly check if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>⊆</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{record} \subseteq C_{user}</annotation></semantics></math>
+holds: Appendix A down below.</p>
+<h1 id="example">Example:</h1>
+<p><strong>The two users</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>User</th>
+<th>Role</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></th>
+<th>Groups covered</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lin</td>
+<td>Equities analyst</td>
+<td>20</td>
+<td>{EQUITIES}</td>
+<td>{NY}</td>
+<td>NY</td>
+</tr>
+<tr class="even">
+<td>Raj</td>
+<td>Loans manager</td>
+<td>30</td>
+<td>{CONSUMER_LOANS, TRUSTS}</td>
+<td>{NA}</td>
+<td>NA, NY, SF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The data</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Record</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Stock research note</td>
+<td>10</td>
+<td>{EQUITIES}</td>
+<td>NY</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Client stock portfolio</td>
+<td>20</td>
+<td>{EQUITIES}</td>
+<td>SF</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Insider-trading review</td>
+<td>30</td>
+<td>{EQUITIES}</td>
+<td>NY</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Loan application</td>
+<td>20</td>
+<td>{CONSUMER_LOANS}</td>
+<td>SF</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Trust secured by a loan</td>
+<td>30</td>
+<td>{TRUSTS, CONSUMER_LOANS}</td>
+<td>NY</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Fund holding stocks and loans</td>
+<td>20</td>
+<td>{EQUITIES, CONSUMER_LOANS}</td>
+<td>NY</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Press release</td>
+<td>10</td>
+<td>{ }</td>
+<td>NA</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The rule:</strong> a user retrieves a record when record
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo></mrow><annotation encoding="application/x-tex">S \le</annotation></semantics></math>
+user
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<strong>and</strong> record
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>⊆</mo></mrow><annotation encoding="application/x-tex">C \subseteq</annotation></semantics></math>
+user
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
+<strong>and</strong> record
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is one of the user’s covered groups.</p>
+<p><strong>Outcome</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Lin (20, {EQUITIES}, {NY})</th>
+<th>Raj (30, {CONSUMER_LOANS, TRUSTS}, {NA})</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>✓</td>
+<td>✗ no EQUITIES</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>✗ SF not covered</td>
+<td>✗ no EQUITIES</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>✗ 30 &gt; 20</td>
+<td>✗ no EQUITIES</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>✗ no CONSUMER_LOANS</td>
+<td>✓</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>✗ 30 &gt; 20, missing both</td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>✗ no CONSUMER_LOANS</td>
+<td>✗ no EQUITIES</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>✗ NA not covered</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Lin retrieves:</strong> 1</li>
+<li><strong>Raj retrieves:</strong> 4, 5, 7</li>
+</ul>
+<h1 id="read-rule-and-write-rule">3. Read rule and write rule</h1>
+<h2 id="read-rule">Read rule</h2>
+<p>We have said read before, so we just repeatedly pronounce it to see
+the dual relationship to write ruld:</p>
+<p>The user can read the record if and only if
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>≤</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mo>∧</mo><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>⊆</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(S_{record}, C_{record}) \preceq (S_{user}, C_{user}) \iff (S_{record} \le S_{user}) \ \land\ (C_{record} \subseteq C_{user}).</annotation></semantics></math>
+Bitmask form for the compartment part:
+<code>(record &amp; ~user) == 0</code>.</p>
+<h2 id="write-rule">Write rule</h2>
+<p>A user can write a record if and only if they can read it:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(S_{record}, C_{record}) \preceq (S_{user}, C_{user})</annotation></semantics></math></p>
+<p>Only thing is that after editing the data, the read rule should also
+be changed. After the write, the record’s label is raised to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⊔</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(S_{record}, C_{record}) \sqcup (S_{user}, C_{user})</annotation></semantics></math>,
+so the written data is never readable by someone who couldn’t read the
+user’s data.</p>
+<p>Example: Raj
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>C</mi><mi>O</mi><mi>N</mi><mi>S</mi><mi>U</mi><mi>M</mi><mi>E</mi><mi>R</mi><mi>_</mi><mi>L</mi><mi>O</mi><mi>A</mi><mi>N</mi><mi>S</mi><mo>,</mo><mi>T</mi><mi>R</mi><mi>U</mi><mi>S</mi><mi>T</mi><mi>S</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(30, \{CONSUMER\_LOANS, TRUSTS\})</annotation></semantics></math>
+writes into record 7
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10, \{\})</annotation></semantics></math>.
+Record 7’s label becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>C</mi><mi>O</mi><mi>N</mi><mi>S</mi><mi>U</mi><mi>M</mi><mi>E</mi><mi>R</mi><mi>_</mi><mi>L</mi><mi>O</mi><mi>A</mi><mi>N</mi><mi>S</mi><mo>,</mo><mi>T</mi><mi>R</mi><mi>U</mi><mi>S</mi><mi>T</mi><mi>S</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(30, \{CONSUMER\_LOANS, TRUSTS\})</annotation></semantics></math>,
+so Lin can no longer read it, and nothing from record 5 leaks into the
+press release.</p>
+<h1 id="extend-to-column">4. Extend to column</h1>
+<p><strong>Columns: give each column its own label</strong></p>
+<p>A column is visible when its label passes the read rule, exactly like
+a row:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(S_{col}, C_{col}) \preceq (S_{user}, C_{user})</annotation></semantics></math></p>
+<p><strong>Cells: combine the row’s and the column’s labels</strong></p>
+<h2 id="rule-1">Rule</h2>
+<p>A cell should be visible only if <strong>both</strong> its row and
+its column are visible. Define the combined label (the “join”) as the
+higher level and the union of the channels:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>o</mi><mi>w</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>o</mi><mi>w</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⊔</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>o</mi><mi>w</mi></mrow></msub><mo>,</mo><msub><mi>S</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>C</mi><mrow><mi>r</mi><mi>o</mi><mi>w</mi></mrow></msub><mo>∪</mo><msub><mi>C</mi><mrow><mi>c</mi><mi>o</mi><mi>l</mi></mrow></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(S_{row}, C_{row}) \sqcup (S_{col}, C_{col}) = \big(\max(S_{row}, S_{col}),\ C_{row} \cup C_{col}\big)</annotation></semantics></math>
+Based on our establishment for filtering row, a column-wise rule is easy
+to understand.</p>
+<p>Since the structural data is no more than a table with rows and
+columns, we are done with the structural data.</p>
+<h1 id="extend-to-semi-structural-datalike-json-file">5. Extend to
+semi-structural data(like json file)</h1>
+<p>Json file is a nested structure with key-value pairs. Frequently used
+in storing financial data or data for training large language models.
+Easy to modify is the advantage of this data format than structure
+data.</p>
+<p>We will explain by an example.</p>
+<h2 id="read-rule-1">Read rule</h2>
+<p>Example:</p>
+<p>Company raw data:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;txn_id&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;client&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Acme Trust&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ssn&quot;</span><span class="fu">:</span> <span class="st">&quot;412-55-0193&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;loan&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;amount&quot;</span><span class="fu">:</span> <span class="dv">900</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;terms&quot;</span><span class="fu">:</span> <span class="st">&quot;5 years&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;stocks&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ticker&quot;</span><span class="fu">:</span> <span class="st">&quot;ACME&quot;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Set user label:</p>
+<table>
+<thead>
+<tr class="header">
+<th>User</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lin</td>
+<td>20</td>
+<td>{EQUITIES}</td>
+</tr>
+<tr class="even">
+<td>Mia</td>
+<td>20</td>
+<td>{LOANS}</td>
+</tr>
+<tr class="odd">
+<td>Raj</td>
+<td>30</td>
+<td>{LOANS, TRUSTS}</td>
+</tr>
+</tbody>
+</table>
+<p>Restruct the json file to set the data label(How to do the
+restructure is in Appendix B):</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;txn_id&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span> <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[]</span> <span class="fu">},</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;client&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;Acme Trust&quot;</span><span class="fu">,</span>  <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;LOANS&quot;</span><span class="ot">]</span> <span class="fu">},</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ssn&quot;</span><span class="fu">:</span>  <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;412-55-0193&quot;</span><span class="fu">,</span> <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;LOANS&quot;</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;loan&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;amount&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">900</span><span class="fu">,</span>       <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;LOANS&quot;</span><span class="ot">]</span> <span class="fu">},</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;terms&quot;</span><span class="fu">:</span>  <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;5 years&quot;</span><span class="fu">,</span> <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;LOANS&quot;</span><span class="ot">,</span> <span class="st">&quot;TRUSTS&quot;</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;stocks&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ticker&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;ACME&quot;</span><span class="fu">,</span> <span class="dt">&quot;S&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span> <span class="dt">&quot;C&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;EQUITIES&quot;</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>In this scenario, we get S and C again. Apply the read rule mentioned
+before:</p>
+<p>Lin:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;txn_id&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;stocks&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;ticker&quot;</span><span class="fu">:</span> <span class="st">&quot;ACME&quot;</span> <span class="fu">}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Mia:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;txn_id&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;client&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Acme Trust&quot;</span> <span class="fu">},</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;loan&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;amount&quot;</span><span class="fu">:</span> <span class="dv">900</span> <span class="fu">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Raj:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;txn_id&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;client&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Acme Trust&quot;</span><span class="fu">,</span> <span class="dt">&quot;ssn&quot;</span><span class="fu">:</span> <span class="st">&quot;412-55-0193&quot;</span> <span class="fu">},</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;loan&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;amount&quot;</span><span class="fu">:</span> <span class="dv">900</span><span class="fu">,</span> <span class="dt">&quot;terms&quot;</span><span class="fu">:</span> <span class="st">&quot;5 years&quot;</span> <span class="fu">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="write-rule-json">Write rule (JSON):</h2>
+<p>A user can edit a value only if they can read it. After the edit, the
+value’s label is raised to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mrow><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi></mrow></msub><mo>⊔</mo><msub><mo>ℓ</mo><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\ell_{value} \sqcup \ell_{user}</annotation></semantics></math>,
+so the edited value is never readable by someone who couldn’t read the
+user’s data.</p>
+<p>Example: Raj edits <code>client.name</code> (20, {LOANS}). Its label
+becomes (30, {LOANS, TRUSTS}), so Mia can no longer read it.</p>
+<p>Not a bug, only happened when editing.</p>
+<h1 id="extend-to-unstructured-data">6. Extend to unstructured data</h1>
+<p>Here we find once we can transform the data to S and C, everything
+can be solved. Just give out the table for some commonly used
+unstructured data.here.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Unit locator</th>
+<th>Example label
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(S, C)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PDF</td>
+<td>page number, or page + box <code>(x, y, w, h)</code></td>
+<td>A box on page 2 holding an SSN:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>L</mi><mi>O</mi><mi>A</mi><mi>N</mi><mi>S</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(30, \{LOANS\})</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Image</td>
+<td>box <code>(x, y, w, h)</code></td>
+<td>A box around a signature on a scanned check:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>L</mi><mi>O</mi><mi>A</mi><mi>N</mi><mi>S</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(20, \{LOANS\})</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Video</td>
+<td>time range <code>(start, end)</code>, optionally + box</td>
+<td>02:10–03:40 of a meeting recording discussing a lawsuit:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>L</mi><mi>E</mi><mi>G</mi><mi>A</mi><mi>L</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(20, \{LEGAL\})</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Audio</td>
+<td>time range</td>
+<td>00:45–01:05 of a call where a client reads an account number:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mi>T</mi><mi>R</mi><mi>U</mi><mi>S</mi><mi>T</mi><mi>S</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(30, \{TRUSTS\})</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<h1 id="race-condition">7. Race condition</h1>
+<p>For the database isolation level, I choose Read Committed. This
+should be easily hold by choosing the right SQL or business logic
+code.</p>
+<h1 id="time-complexity-and-acceleration">8. Time complexity and
+acceleration</h1>
+<h2 id="structured-data.">Structured data.</h2>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>:
+number of rows,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>:
+number of columns</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:
+number of channels,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>:
+machine word size (64 bits)</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Checks</th>
+<th>Total time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rows</td>
+<td>one per row</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Columns</td>
+<td>one per column</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(m)</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Cells</td>
+<td>one per row + one per column</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n + m)</annotation></semantics></math>
+checks, plus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">output size</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\text{output size})</annotation></semantics></math>
+to copy</td>
+</tr>
+</tbody>
+</table>
+<p>Remark: Cells do not need
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>⋅</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n \cdot m</annotation></semantics></math>
+checks: since a cell is visible iff its row and its column are visible,
+check every row once and every column once, then copy the cells that
+pass.</p>
+<h2 id="semi-structured-and-unstructured-data">Semi-structured and
+unstructured data</h2>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+number of keys in a JSON file</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>:
+number of labeled units in an unstructured file</li>
+</ul>
+<p>One label check costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>
+for the level and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">⌈</mo><mi>k</mi><mi>/</mi><mi>w</mi><mo stretchy="false" form="postfix">⌉</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\lceil k/w \rceil)</annotation></semantics></math>
+for the bitmask subset test. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≤</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">k \le 64</annotation></semantics></math>
+this is one CPU operation, so one check is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 29%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Checks</th>
+<th>Total time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>JSON</td>
+<td>one per key</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Unstructured</td>
+<td>one per unit</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math>
+checks, plus redaction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">file size</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\text{file size})</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<h1 id="acceleration">9.Acceleration</h1>
+<ol type="1">
+<li><p><strong>Filter inside the database.</strong> Put the check in the
+query,</p>
+<ul>
+<li><strong>Slow way:</strong> the database sends all 1,000,000 rows to
+your Python code, and Python throws away the 990,000 the user can’t
+see.</li>
+<li><strong>Fast way:</strong> put the check in the SQL query itself, so
+the database sends only the 10,000 visible rows.</li>
+</ul></li>
+<li><p><strong>Check each distinct label once.</strong> Many rows share
+the same label. If there are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+distinct labels with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≪</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">D \ll n</annotation></semantics></math>,
+check
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+labels and select rows by label:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(D)</annotation></semantics></math>
+checks instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>.</p>
+<p>Example: Suppose there are 8 requests at the same time gathered by
+server:</p>
+<table>
+<thead>
+<tr class="header">
+<th>User</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>A</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>A</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>C</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>A</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<p>Apparently, most of the time label will be less than users. So
+instead of checking User, the server can check label and pack data to
+the corresponding users, which avoid checking users one by one.</p></li>
+<li><p><strong>Precompute for unstructured data.</strong> Redaction is
+the slow part. Since there are usually few distinct user labels, produce
+one redacted copy per user label ahead of time and serve it
+directly.</p>
+<p>Blurring a video or redacting a PDF is slow, far slower than a
+bitmask check.</p>
+<ul>
+<li><strong>Slow way:</strong> redact the file again every time someone
+opens it.</li>
+<li><strong>Fast way:</strong> if only 3 kinds of users exist, make 3
+redacted copies once, ahead of time. When a user asks, just hand over
+the copy for their kind.</li>
+</ul></li>
+<li><p><strong>Cache user labels per session</strong>, with a version
+number so permission changes are picked up</p>
+<ul>
+<li><strong>Slow way:</strong> look up the user’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(S, C)</annotation></semantics></math>
+in the database on every single request.</li>
+<li><strong>Fast way:</strong> look it up once when they log in, and
+keep it in memory.</li>
+</ul></li>
+</ol>
+<p>Remark:</p>
+<ol type="1">
+<li>Why we don’t consider the specific data format like id or alphabet:
+Based on these rules, if a person can’t see the ID or alphabet, they
+won’t even get the information from database because they don’t have the
+channel.</li>
+</ol>
+<hr />
+<h1 id="appendix-a">Appendix A</h1>
+<h2
+id="question-how-to-change-belong-logic-to-computable-logic">Question:
+how to change belong logic to computable logic?</h2>
+<p>U: Universal set
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⊆</mo><mi>B</mi><mo>⇔</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>=</mo><mi>⌀</mi><mo>⇔</mo><mi>A</mi><mo>∩</mo><msup><mi>B</mi><mi>c</mi></msup><mo>=</mo><mi>⌀</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A \subseteq B \iff A-B = \varnothing \iff  A \cap B^{c} = \varnothing.</annotation></semantics></math></p>
+<p>First iff is the equivalent definition of A belong to B. Second iff
+is the definition of set subtraction.</p>
+<p>Since the set operators is equivalent to bit equivalent:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⊆</mo><mi>B</mi><mo>⇔</mo><mi>A</mi><mo>∩</mo><msup><mi>B</mi><mi>c</mi></msup><mo>=</mo><mi>⌀</mi><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>&amp;</mo><mi>¬</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">A \subseteq B \iff A \cap B^{c} = \varnothing\iff (A \mathbin{\&amp;} \lnot B) = 0.</annotation></semantics></math>
+Here we explain how it works by an example.</p>
+<p><strong>Example : subset, access allowed</strong></p>
+<p>Channels: bit 0 = SALES, bit 1 = FINANCE, bit 2 = LEGAL.</p>
+<ul>
+<li>Data needs {FINANCE}:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>010</mn></mrow><annotation encoding="application/x-tex">A = 010</annotation></semantics></math></li>
+<li>User holds {FINANCE, LEGAL}:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">B = 110</annotation></semantics></math></li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>¬</mi><mi>B</mi><mo>=</mo><mn>001</mn><mspace width="2.0em"></mspace><mi>A</mi><mo>&amp;</mo><mi>¬</mi><mi>B</mi><mo>=</mo><mn>010</mn><mo>&amp;</mo><mn>001</mn><mo>=</mo><mn>000</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lnot B = 001 \qquad A \mathbin{\&amp;} \lnot B = 010 \mathbin{\&amp;} 001 = 000 = 0</annotation></semantics></math>
+The computational result means {FINANCE}
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊆</mo><annotation encoding="application/x-tex">\subseteq</annotation></semantics></math>
+{FINANCE, LEGAL}.</p>
+<h1 id="appendix-b">Appendix B:</h1>
+<h2 id="question-how-to-change-json-file-to-the-standard-form">Question:
+How to change json file to the standard form</h2>
+<p>Here comes the pseudo-code:</p>
+<pre><code>INPUT:  data       (the original JSON)
+        labels     (map: path -&gt; (S, C))
+        user       (S_user, C_user)
+
+FUNCTION mask(node, path):
+    IF node is an object:
+        result = empty object
+        FOR each (key, child) in node:
+            kept = mask(child, path + &quot;.&quot; + key)
+            IF kept is not HIDDEN:
+                result[key] = kept
+        IF result is empty: RETURN HIDDEN
+        RETURN result
+
+    ELSE:                                   // node is a leaf value
+        IF path not in labels: RETURN HIDDEN    // unlabeled = hidden
+        (S_rec, C_rec) = labels[path]
+        IF S_rec &lt;= S_user AND C_rec ⊆ C_user:
+            RETURN node
+        RETURN HIDDEN
+
+OUTPUT: mask(data, &quot;&quot;)</code></pre>
+</body>
+</html>
