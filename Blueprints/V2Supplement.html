@@ -161,14 +161,78 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <style>
-  :root{--bg:#F7F8F6;--surface:#FFFFFF;--ink:#1C2422;--muted:#5C6966;--line:#D5DCD9;--accent:#2E5E8C;--code:#EEF1EF;color-scheme:light;}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#2F3B39;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}}
-  :root[data-theme="dark"]{--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#2F3B39;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}
+  :root{--bg:#F7F8F6;--surface:#FFFFFF;--ink:#1C2422;--muted:#5C6966;--line:#C9D1CE;--accent:#2E5E8C;--code:#EEF1EF;color-scheme:light;}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#3A4846;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#141A19;--surface:#1B2321;--ink:#E2EAE8;--muted:#9AABA8;--line:#3A4846;--accent:#8DB6E0;--code:#212B29;color-scheme:dark;}
   html,body{background:var(--bg);color:var(--ink);}
-  body{margin:0 auto;max-width:880px;padding:2rem 1.25rem 4rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;line-height:1.6;}
+  body{margin:0 auto;max-width:960px;padding:2rem 1.25rem 4rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;line-height:1.6;}
   h1{font-size:1.55rem;margin:2.4rem 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line);}
   h2{font-size:1.2rem;margin:1.8rem 0 .6rem;}
   a{color:var(--accent);}
@@ -180,6 +244,21 @@
   th{background:var(--code);}
   math[display="block"]{margin:1rem 0;overflow-x:auto;}
   hr{border:none;border-top:1px solid var(--line);margin:2.5rem 0;}
+  .anim button{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .8rem;cursor:pointer;}
+  .anim button:hover{border-color:var(--muted);}
+  #bt text{font-size:12px;fill:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  #bt .lbl{fill:var(--muted);font-family:system-ui,sans-serif;}
+  #bt .cell rect,#bt .leaf{fill:var(--surface);stroke:var(--line);stroke-width:1;}
+  #bt .cell.on rect{fill:rgba(216,90,48,.16);stroke:#D85A30;stroke-width:1.5;}
+  #bt .leaf.on{stroke:#D85A30;stroke-width:1.5;}
+  #bt .ent rect{fill:none;stroke:none;}
+  #bt .ent.hit rect{fill:rgba(29,158,117,.22);stroke:#1D9E75;stroke-width:1;}
+  #bt .ent.skip text{fill:var(--muted);text-decoration:line-through;}
+  #bt .ent.stop rect{fill:none;stroke:#D85A30;stroke-width:1;stroke-dasharray:3 2;}
+  #bt .ar line{stroke:var(--muted);stroke-width:1;}
+  #bt .ar polygon{fill:var(--muted);}
+  #bt .ar.on line{stroke:#D85A30;stroke-width:2;}
+  #bt .ar.on polygon{fill:#D85A30;}
   </style>
 </head>
 <body>
@@ -209,6 +288,7 @@ the user’s allowed time window. Just the
 for time.</li>
 </ul>
 <p>There are two kinds of intervals, fixed or rolling</p>
+<p>Remark: Interval here only mean [a,b).</p>
 <table>
 <colgroup>
 <col style="width: 7%" />
@@ -538,5 +618,243 @@ does not.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>.
 With one bit per region, it is a bitmask check like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.</p>
+<hr />
+<p>By the comment of Jerry, here comes the two questions and
+solutions.</p>
+<h1 id="question-1">Question 1:</h1>
+<p>Q: What if we have two rules with time and region constraints, will
+the algorithm mix rule 1 time with rule 2 region?</p>
+<p>eg: If Linda is allowed to see “West region from the last 7 days” and
+“East region from Q1 2025” (now we have 2 rules), merging these sets
+might wrongly let her see “East region from the last 7 days.”</p>
+<p>Solution: Split each constraint exactly</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">read</mtext><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mo>∧</mo><mspace width="0.222em"></mspace><munderover><mo>⋁</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>∈</mo><msub><mi>R</mi><mi>k</mi></msub><mspace width="0.222em"></mspace><mo>∧</mo><mspace width="0.222em"></mspace><msub><mi>t</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>d</mi></mrow></msub><mo>∈</mo><msub><mi>T</mi><mi>k</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{read} \iff (S_{record}, C_{record}) \preceq (S_{user}, C_{user}) \ \land\ \bigvee_{k=1}^{m} \big(g_{record} \in R_k \ \land\ t_{record} \in T_k\big).</annotation></semantics></math></p>
+<p>Time Complexity:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo>+</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">O\Big(\sum_{k=1}^{m} (\log n + r_k)\Big).</annotation></semantics></math></p>
+<p><strong>As if-else (pseudocode)</strong></p>
+<pre><code>FUNCTION rules_pass(record, rules):
+    FOR each rule in rules:
+        IF record.region IN rule.regions AND rule.a &lt;= record.t &lt; rule.b:
+            RETURN true          // matched one whole rule
+    RETURN false  </code></pre>
+<h1 id="question-2">Question 2:</h1>
+<p>Q: If we have a high-volumn of emails, will this algorithm still be
+slow?</p>
+<p>Example: We have 10,000,000 emails in total, and the last 7 days has
+1,000,000 emails, only 50 are ones Linda can see. We still read and
+check all 1,000,000. If the emails come from a database, all 1,000,000
+are also sent over the network before the checks even start.（In short,
+even though binary search can shrink 9,000,000 emails, but r can be
+super large）</p>
+<p>Solution: Without only comparing time, we can compare the block
+combined by (S,C,time) like words in a dictionary. This is the B-tree
+index, which is a data structure designed for multi-index sorting. For
+our scenario, Store the emails in a B-tree index sorted by
+<strong>region, then label, then time</strong>.</p>
+<p>Allocate the each (S,C) pair a label_id, the short expression for
+each email will be like:</p>
+<pre class="text"><code>EAST/5/11-03 (region/label_id/timestamp)</code></pre>
+<p>Here is a visualization of B-tree structure.</p>
+<table style="border-collapse:collapse;font-family:monospace;font-size:13px">
+<tr>
+<td style="border:none;padding:4px"><div style="border:1px solid #bbb;border-radius:6px;padding:6px 8px;text-align:center">EAST/5/11-03</div></td>
+<td style="border:none"></td>
+<td style="border:none;padding:4px"><div style="border:1px solid #bbb;border-radius:6px;padding:6px 8px;text-align:center">EAST/9/12-13</div></td>
+<td style="border:none"></td>
+<td style="border:none;padding:4px"><div style="border:2px solid #D85A30;background:rgba(216,90,48,.15);border-radius:6px;padding:6px 8px;text-align:center">WEST/3/12-08</div></td>
+<td style="border:none"></td>
+<td style="border:none;padding:4px"><div style="border:1px solid #bbb;border-radius:6px;padding:6px 8px;text-align:center">WEST/3/12-16</div></td>
+<td style="border:none"></td>
+<td style="border:none;padding:4px"><div style="border:2px solid #D85A30;background:rgba(216,90,48,.15);border-radius:6px;padding:6px 8px;text-align:center">WEST/7/11-05</div></td>
+<td style="border:none"></td>
+<td style="border:none;padding:4px"><div style="border:1px solid #bbb;border-radius:6px;padding:6px 8px;text-align:center">WEST/7/12-16</div></td>
+</tr>
+<tr>
+<td style="border:none;text-align:center;font-size:18px;color:#888">↓</td><td style="border:none"></td>
+<td style="border:none;text-align:center;font-size:18px;color:#888">↓</td><td style="border:none"></td>
+<td style="border:none;text-align:center;font-size:18px;color:#D85A30">↓</td><td style="border:none"></td>
+<td style="border:none;text-align:center;font-size:18px;color:#888">↓</td><td style="border:none"></td>
+<td style="border:none;text-align:center;font-size:18px;color:#D85A30">↓</td><td style="border:none"></td>
+<td style="border:none;text-align:center;font-size:18px;color:#888">↓</td>
+</tr>
+<tr>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:1px solid #bbb;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center">EAST/5/11-03</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">EAST/5/12-11</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">EAST/9/12-12</div>
+</div></td>
+<td style="border:none;color:#888">→</td>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:1px solid #bbb;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center">EAST/9/12-13</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">EAST/9/12-15</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">WEST/3/11-02</div>
+</div></td>
+<td style="border:none;color:#888">→</td>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:2px solid #D85A30;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center"><s style="color:#888">WEST/3/12-08</s></div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center;background:rgba(29,158,117,.2);border:1px solid #1D9E75;border-radius:5px">WEST/3/12-10</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center;background:rgba(29,158,117,.2);border:1px solid #1D9E75;border-radius:5px">WEST/3/12-14</div>
+</div></td>
+<td style="border:none;color:#D85A30;font-weight:bold">→</td>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:2px solid #D85A30;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center;background:rgba(29,158,117,.2);border:1px solid #1D9E75;border-radius:5px">WEST/3/12-16</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center;border:1px dashed #D85A30;border-radius:5px">WEST/5/11-15</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">WEST/5/12-11</div>
+</div></td>
+<td style="border:none;color:#888">→</td>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:2px solid #D85A30;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center"><s style="color:#888">WEST/7/11-05</s></div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center"><s style="color:#888">WEST/7/12-08</s></div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center;background:rgba(29,158,117,.2);border:1px solid #1D9E75;border-radius:5px">WEST/7/12-12</div>
+</div></td>
+<td style="border:none;color:#D85A30;font-weight:bold">→</td>
+<td style="border:none;padding:4px;vertical-align:top"><div style="border:2px solid #D85A30;border-radius:8px;padding:6px">
+<div style="padding:3px 6px;margin:3px 0;text-align:center;background:rgba(29,158,117,.2);border:1px solid #1D9E75;border-radius:5px">WEST/7/12-16</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center;border:1px dashed #D85A30;border-radius:5px">WEST/9/12-13</div>
+<div style="padding:3px 6px;margin:3px 0;text-align:center">WEST/9/12-14</div>
+</div></td>
+</tr>
+<tr>
+<td style="border:none;text-align:center;color:#888">Leaf 1</td><td style="border:none"></td>
+<td style="border:none;text-align:center;color:#888">Leaf 2</td><td style="border:none"></td>
+<td style="border:none;text-align:center;color:#888">Leaf 3</td><td style="border:none"></td>
+<td style="border:none;text-align:center;color:#888">Leaf 4</td><td style="border:none"></td>
+<td style="border:none;text-align:center;color:#888">Leaf 5</td><td style="border:none"></td>
+<td style="border:none;text-align:center;color:#888">Leaf 6</td>
+</tr>
+</table>
+<p><strong>How the search works</strong></p>
+<div class="anim" style="margin:1rem 0 1.5rem">
+<svg id="bt" width="100%" viewBox="0 0 680 236" role="img" aria-label="Step-through animation of the B-tree search"></svg>
+<p id="cap" style="font-size:15px;margin:.75rem 0 .25rem;min-height:3.2em"></p>
+<p id="stat" style="font-size:13px;color:var(--muted);margin:0 0 .75rem"></p>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="back">← Back</button>
+<button id="next">Next →</button>
+<button id="play">Play</button>
+<button id="reset">Reset</button>
+<span style="display:flex;gap:12px;margin-left:auto;font-size:12px;color:var(--muted)">
+<span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #D85A30;border-radius:2px;vertical-align:-1px"></span> Reading now</span>
+<span><span style="display:inline-block;width:10px;height:10px;background:rgba(29,158,117,.22);border:1px solid #1D9E75;border-radius:2px;vertical-align:-1px"></span> Linda's email</span>
+</span>
+</div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('bt');
+const root=["EAST/5/11-03","EAST/9/12-13","WEST/3/12-08","WEST/3/12-16","WEST/7/11-05","WEST/7/12-16"];
+const leaves=[["EAST/5/11-03","EAST/5/12-11","EAST/9/12-12"],["EAST/9/12-13","EAST/9/12-15","WEST/3/11-02"],["WEST/3/12-08","WEST/3/12-10","WEST/3/12-14"],["WEST/3/12-16","WEST/5/11-15","WEST/5/12-11"],["WEST/7/11-05","WEST/7/12-08","WEST/7/12-12"],["WEST/7/12-16","WEST/9/12-13","WEST/9/12-14"]];
+const W=92,G=14,X0=29,xs=i=>X0+i*(W+G);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function txt(x,y,s,cls,p){const t=el('text',{x:x,y:y,'text-anchor':'middle','dominant-baseline':'central'},p);if(cls)t.setAttribute('class',cls);t.textContent=s;return t;}
+el('text',{x:X0,y:22,class:'lbl'}).textContent='Root page: guide keys (first key of each leaf)';
+const cells=[],arrows=[],leafR=[],ents=[],links=[];
+root.forEach((k,i)=>{const g=el('g',{class:'cell'});el('rect',{x:xs(i),y:36,width:W,height:32,rx:4},g);txt(xs(i)+W/2,52,k,null,g);cells.push(g);
+const a=el('g',{class:'ar'}),c=xs(i)+W/2;el('line',{x1:c,y1:70,x2:c,y2:104},a);el('polygon',{points:c+',110 '+(c-4)+',102 '+(c+4)+',102'},a);arrows.push(a);});
+leaves.forEach((L,i)=>{leafR.push(el('rect',{x:xs(i),y:112,width:W,height:94,rx:6,class:'leaf'}));ents.push(L.map((s,j)=>{const g=el('g',{class:'ent'});el('rect',{x:xs(i)+3,y:118+j*28,width:W-6,height:22,rx:4},g);txt(xs(i)+W/2,129+j*28,s,null,g);return g;}));
+txt(xs(i)+W/2,222,'Leaf '+(i+1),'lbl');
+if(i<5){const a=el('g',{class:'ar'}),x1=xs(i)+W+1,x2=xs(i+1)-1;el('line',{x1:x1,y1:159,x2:x2-5,y2:159},a);el('polygon',{points:x2+',159 '+(x2-6)+',155.5 '+(x2-6)+',162.5'},a);links.push(a);}});
+const S=[
+{c:"Lookup 1 looks for the first entry ≥ (WEST, 3, 12-09). It starts by reading the root page.",p:1},
+{c:"In the root, the last guide key ≤ (WEST, 3, 12-09) is WEST/3/12-08. So the run must start in Leaf 3.",cell:2},
+{c:"Follow that guide key down and read Leaf 3.",p:1,arrow:2,leaf:2},
+{c:"WEST/3/12-08 is older than 12-09, so skip it.",skip:[[2,0]]},
+{c:"WEST/3/12-10 is the first entry ≥ (WEST, 3, 12-09). The run starts here. Collect it.",hit:[[2,1]]},
+{c:"Read forward: WEST/3/12-14 is still WEST/3 and inside the window. Collect it.",hit:[[2,2]]},
+{c:"Leaf 3 is finished, so follow the link to Leaf 4. WEST/3/12-16 matches. Collect it.",p:1,link:2,leaf:3,hit:[[3,0]]},
+{c:"WEST/5/11-15 is past the WEST/3 run, so stop. Lookup 1 found 3 emails.",stop:[[3,1]]},
+{c:"Lookup 2 looks for the first entry ≥ (WEST, 7, 12-09). It reads the root page again.",p:1},
+{c:"In the root, the last guide key ≤ (WEST, 7, 12-09) is WEST/7/11-05. So the run must start in Leaf 5.",cell:4},
+{c:"Follow that guide key down and read Leaf 5.",p:1,arrow:4,leaf:4},
+{c:"WEST/7/11-05 and WEST/7/12-08 are older than 12-09, so skip them.",skip:[[4,0],[4,1]]},
+{c:"WEST/7/12-12 is the first entry ≥ (WEST, 7, 12-09). Collect it.",hit:[[4,2]]},
+{c:"Follow the link to Leaf 6. WEST/7/12-16 matches. Collect it.",p:1,link:4,leaf:5,hit:[[5,0]]},
+{c:"WEST/9/12-13 is past the WEST/7 run, so stop. Done: 5 emails found. Leaves 1 and 2 were never opened.",stop:[[5,1]]}];
+let k=0,timer=null;
+function render(){cells.forEach(e=>e.classList.remove('on'));arrows.concat(links).forEach(e=>e.classList.remove('on'));leafR.forEach(e=>e.classList.remove('on'));ents.flat().forEach(e=>e.classList.remove('hit','skip','stop'));
+let pages=0,got=0;for(let i=0;i<=k;i++){const s=S[i];if(s.p)pages+=s.p;if(s.cell!=null)cells[s.cell].classList.add('on');if(s.arrow!=null)arrows[s.arrow].classList.add('on');if(s.leaf!=null)leafR[s.leaf].classList.add('on');if(s.link!=null)links[s.link].classList.add('on');(s.skip||[]).forEach(([a,b])=>ents[a][b].classList.add('skip'));(s.hit||[]).forEach(([a,b])=>{ents[a][b].classList.add('hit');got++;});(s.stop||[]).forEach(([a,b])=>ents[a][b].classList.add('stop'));}
+document.getElementById('cap').textContent=S[k].c;
+document.getElementById('stat').textContent='Step '+(k+1)+' of '+S.length+' · Pages read: '+pages+' · Emails collected: '+got;}
+const playBtn=document.getElementById('play');
+function stopPlay(){if(timer){clearInterval(timer);timer=null;playBtn.textContent='Play';}}
+document.getElementById('next').onclick=()=>{stopPlay();if(k<S.length-1){k++;render();}};
+document.getElementById('back').onclick=()=>{stopPlay();if(k>0){k--;render();}};
+document.getElementById('reset').onclick=()=>{stopPlay();k=0;render();};
+playBtn.onclick=()=>{if(timer){stopPlay();return;}if(k>=S.length-1)k=0;render();playBtn.textContent='Pause';timer=setInterval(()=>{if(k<S.length-1){k++;render();}else stopPlay();},1800);};
+render();
+})();
+</script>
+<p><strong>Cost</strong></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>:
+total number of emails</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>:
+number of entries per page</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>:
+number of (region, label_id) pairs to search,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>R</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>L</mi><mrow><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">P = \sum_{k=1}^{m} |R_k| \cdot |L_{user}|</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>:
+number of emails returned, i.e. the ones the user can see</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>⋅</mo><msub><mo>log</mo><mi>B</mi></msub><mi>n</mi><mo>+</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n + r)\rightarrow O(P \cdot \log_B n + q)</annotation></semantics></math></p>
+<p>Compared with Section 2’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n + r)</annotation></semantics></math>,
+the cost no longer grows with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+the number of emails in the window, but with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+the number of emails the user can see. In the example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">r = 1{,}000{,}000</annotation></semantics></math>
+but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">q = 50</annotation></semantics></math>.</p>
+<p>The first row is the <strong>guide key</strong>: a copy of the first
+entry of the page below it. The leaves split the whole sorted order
+(region, then label, then time) into consecutive pages, like the buckets
+in bucket sort: each page holds one continuous range of keys. A page is
+split when it fills up, so its boundaries depend on page capacity, not
+on dates.</p>
+<hr />
+<p>Further Acceleration:</p>
+<h2 id="section">1.</h2>
+<p><strong>Problem:</strong> the search reads every email the user can
+see
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>),
+even though the screen only shows the newest few.</p>
+<p><strong>Solution:</strong> read newest-first and stop as soon as the
+screen is full. Since we set the limit manually, not all the q emails
+will be retrieved</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>⋅</mo><msub><mo>log</mo><mi>B</mi></msub><mi>n</mi><mo>+</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>⋅</mo><msub><mo>log</mo><mi>B</mi></msub><mi>n</mi><mo>+</mo><mi>l</mi><mi>i</mi><mi>m</mi><mi>i</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">O(P \cdot \log_B n + q)\rightarrow O(P \cdot \log_B n + limit).</annotation></semantics></math></p>
+<h2 id="section-1">2.</h2>
+<p><strong>Problem:</strong> an index entry only holds the sorted key
+and a pointer to the email. To show the inbox list (sender, subject,
+date), the database follows each pointer to the email table, and each
+email may sit on a different page. Showing 50 emails can cost 50 extra
+page reads.</p>
+<p><strong>Solution:</strong> store the few columns the list needs
+inside the index entries too, so the list can be built from the index
+alone. The full email is read only when Linda opens it.</p>
+<p><strong>Example:</strong></p>
+<pre><code>Without:  (WEST, 3, 12-16) → em_1060
+With:     (WEST, 3, 12-16) → em_1060 | from: raj@acme.com | subject: Loan terms</code></pre>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_perm <span class="kw">ON</span> emails (region, label_id, sent_at)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  INCLUDE (sender, subject);</span></code></pre></div>
+<p>Store to save searching for other information.</p>
+<h2 id="section-2">3.</h2>
+<p><strong>Problem:</strong> the index covers all 10,000,000 emails,
+though a 7-day query only needs recent ones. A bigger index has more
+levels and doesn’t fit in memory, so jumps often go to disk.</p>
+<p><strong>Solution:</strong> split the table by week. Each week gets
+its own smaller index, and a 7-day query only searches the one or two
+weeks it overlaps, skipping all the others.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> emails (<span class="op">..</span>.) <span class="kw">PARTITION</span> <span class="kw">BY</span> <span class="kw">RANGE</span> (sent_at);</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> emails_2026_w50 <span class="kw">PARTITION</span> <span class="kw">OF</span> emails</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">VALUES</span> <span class="kw">FROM</span> (<span class="st">&#39;2026-12-07&#39;</span>) <span class="kw">TO</span> (<span class="st">&#39;2026-12-14&#39;</span>);</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> emails_2026_w51 <span class="kw">PARTITION</span> <span class="kw">OF</span> emails</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">VALUES</span> <span class="kw">FROM</span> (<span class="st">&#39;2026-12-14&#39;</span>) <span class="kw">TO</span> (<span class="st">&#39;2026-12-21&#39;</span>);</span></code></pre></div>
+<p>PostgreSQL supports this with <code>PARTITION BY RANGE</code>.
+Skipping the partitions outside the window is called partition
+pruning.</p>
 </body>
 </html>
