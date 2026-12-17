@@ -121,6 +121,16 @@ No grant from a company  ⇒  nothing is read from that company.</div>
 
 <script>
 let META;
+// Plain-English names for the database columns. The database names stay the same underneath.
+const LABELS = {
+  c_custkey: "Customer ID", c_name: "Customer name", c_mktsegment: "Market segment",
+  nation: "Country", c_comment: "Comment", c_address: "Address", c_phone: "Phone number",
+  c_acctbal: "Account balance",
+  o_orderkey: "Order ID", o_custkey: "Customer ID", o_orderdate: "Order date",
+  o_orderstatus: "Order status", o_orderpriority: "Order priority", o_clerk: "Clerk",
+  o_comment: "Comment", o_totalprice: "Total price",
+};
+const lab = c => LABELS[c] ?? c;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => Number(n).toLocaleString();
@@ -129,7 +139,7 @@ function chip(name, value, checked, label) {
   return `<label><input type="checkbox" name="${name}" value="${esc(value)}" ${checked ? "checked" : ""}><span>${esc(label ?? value)}</span></label>`;
 }
 function renderColumns() {
-  $("columns").innerHTML = META.tables[$("table").value].map(c => chip("col", c, true)).join("");
+  $("columns").innerHTML = META.tables[$("table").value].map(c => chip("col", c, true, lab(c))).join("");
 }
 const checked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i => i.value);
 
@@ -185,7 +195,7 @@ function renderCompany(r, requested) {
   const pct = n => (100 * n / t) + "%";
   const capped = r.rows.length < ok && r.columns.length;
   const visible = new Set(r.columns);
-  const head = requested.map(c => `<th>${esc(c)}</th>`).join("");
+  const head = requested.map(c => `<th>${esc(lab(c))}</th>`).join("");
   const body = r.rows.map(row => "<tr>" + requested.map(c => visible.has(c)
       ? `<td class="${typeof row[c] === "number" ? "num" : ""}">${esc(row[c])}</td>`
       : `<td class="hid">hidden</td>`).join("") + "</tr>").join("");
@@ -203,8 +213,8 @@ function renderCompany(r, requested) {
           <span><i class="c-ch"></i>missing channel ${fmt(b.channels)}</span><span><i class="c-rt"></i>outside region/time ${fmt(b.region_or_time)}</span></div>
         ${capped ? `<p class="sub" style="font-size:13px">Showing the first ${fmt(r.rows.length)} (row limit).</p>` : ""}</div>
       <div><h3>Columns</h3>
-        <ul class="plain"><li>Absorbed: ${esc(r.columns.join(", ") || "none")}</li>
-        ${r.hidden_columns.map(h => `<li>Hidden <b>${esc(h.column)}</b>: ${esc(h.reason)}</li>`).join("")}</ul></div>
+        <ul class="plain"><li>Absorbed: ${esc(r.columns.map(lab).join(", ") || "none")}</li>
+        ${r.hidden_columns.map(h => `<li>Hidden <b>${esc(lab(h.column))}</b>: ${esc(h.reason)}</li>`).join("")}</ul></div>
     </div>
     ${r.rows.length ? `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
                     : `<div class="msg">${esc(r.message || "No rows match your permission.")}</div>`}
