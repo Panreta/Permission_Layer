@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Permission Layer Demo</title>
+<title>Permission Layer</title>
 <style>
   :root {
     --bg: #f6f7f9; --card: #fff; --text: #1c1f24; --muted: #667085; --border: #e3e6eb;
@@ -24,9 +24,11 @@
   h1 { margin: 0; font-size: 24px; } h2 { margin: 0; font-size: 18px; } h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
   .sub { color: var(--muted); margin: 4px 0 0; max-width: 820px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .step { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--soft);
+          border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
   .controls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   label.field { display: block; font-weight: 600; margin-bottom: 6px; }
-  select, input[type=number] { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+  select, input[type=number], input[type=text], input[type=date] { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
     background: var(--bg); color: var(--text); font: inherit; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips label { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
@@ -36,6 +38,7 @@
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   button { padding: 10px 20px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
            color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+  button.ghost { background: none; color: var(--accent); padding: 6px 12px; font-size: 13px; }
   button.link { background: none; border: none; color: var(--accent); padding: 0; font-weight: 400; font-size: 13px; }
   .rule { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: var(--code);
           padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre; }
@@ -59,38 +62,68 @@
   th { position: sticky; top: 0; background: var(--card); color: var(--muted); font-weight: 600; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.hid { color: var(--muted); font-style: italic; }
+  td.wrap { white-space: normal; min-width: 180px; }
   details summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 10px; }
   .msg { padding: 12px 14px; border-radius: 8px; background: var(--code); color: var(--muted); }
-  .error { color: var(--no); }
+  .error { color: var(--no); } .okmsg { color: var(--ok); }
+  .co-block { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .co-body { display: grid; gap: 14px; margin-top: 12px; }
+  .co-block:not(:has(.co-on:checked)) .co-body { display: none; }
+  .rule-box { border: 1px dashed var(--border); border-radius: 8px; padding: 12px; display: grid; gap: 10px; }
+  .time-row { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .muted { color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Permission layer demo</h1>
-    <p class="sub">Three companies keep their own databases, filled with sample data from Databricks.
-      Each company decides what each user may see. Ask for data as a user, and the layer reads
-      <b>only</b> the rows and columns that company allowed and you asked for.</p>
+    <h1>Permission layer</h1>
+    <p class="sub">Three companies keep their own databases (TPC-H sample data). Each user fills in the
+      questionnaire with the clearance they hold at each company. When they ask for data, a company returns
+      <b>only</b> the rows, columns and cells that clearance allows (blueprintV2).</p>
   </header>
 
+  <!-- 1. Questionnaire -->
   <section class="card">
-    <div class="controls">
-      <div>
-        <label class="field" for="user">Who is asking?</label>
-        <select id="user"></select>
-      </div>
-      <div>
-        <label class="field" for="table">Table</label>
-        <select id="table"></select>
-      </div>
-      <div>
-        <label class="field">Ask these companies</label>
-        <div class="chips" id="companies"></div>
-      </div>
-      <div>
-        <label class="field" for="limit">Max rows per company</label>
-        <input id="limit" type="number" min="1" max="5000" value="200">
-      </div>
+    <span class="step">Step 1</span>
+    <h2>Questionnaire</h2>
+    <p class="sub">Your answers use the same format as the labels on the company data: a level, channels,
+      the regions you cover and a time window. Submitting the same name again updates that user.</p>
+    <div class="controls" style="margin-top:14px">
+      <div><label class="field" for="q-name">Name</label><input id="q-name" type="text" placeholder="e.g. Lin"></div>
+      <div><label class="field" for="q-role">Role</label><input id="q-role" type="text" placeholder="e.g. Equities analyst"></div>
+    </div>
+    <div id="q-companies"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="q-save">Save my answers</button>
+      <button class="ghost" id="q-clear">Clear form</button>
+      <span id="q-status"></span>
+    </div>
+  </section>
+
+  <!-- 2. User table -->
+  <section class="card">
+    <span class="step">Step 2</span>
+    <h2>User table</h2>
+    <p class="sub">What is stored in <code>users.db</code>. The first 10 users are made up for testing.
+      “Version” goes up each time a user's answers change.</p>
+    <div class="table-wrap" style="margin-top:12px; max-height:none">
+      <table><thead><tr><th>User</th><th>Role</th><th>Company</th><th>Level S</th><th>Channels C</th>
+        <th>Regions + time (rules)</th><th>Version</th><th></th></tr></thead>
+        <tbody id="u-table"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 3. Retrieve -->
+  <section class="card">
+    <span class="step">Step 3</span>
+    <h2>Ask for data</h2>
+    <div class="controls" style="margin-top:14px">
+      <div><label class="field" for="user">Who is asking?</label><select id="user"></select></div>
+      <div><label class="field" for="table">Table</label><select id="table"></select></div>
+      <div><label class="field">Ask these companies</label><div class="chips" id="companies"></div></div>
+      <div><label class="field" for="limit">Max rows per company</label>
+        <input id="limit" type="number" min="1" max="5000" value="200"></div>
     </div>
     <div style="margin-top:18px">
       <div class="row" style="justify-content:space-between">
@@ -105,12 +138,15 @@
     </div>
     <details>
       <summary>The rule being applied</summary>
-      <div class="rule" style="margin-top:8px">read row  ⇔  S_row ≤ S_user
-            ∧  (C_row & ~C_user) = 0                       channels ⊆ yours (bitmask)
-            ∧  OR over your rules k: (G_row ∈ R_k ∧ t_row ∈ T_k)   region + time, rules never mixed
+      <div class="rule" style="margin-top:8px">read row    ⇔  S_row ≤ S_user
+              ∧  (C_row & ~C_user) = 0                          channels ⊆ yours (bitmask, Appendix A)
+              ∧  OR over your rules k: (G_row ∈ R_k ∧ t_row ∈ T_k)   region + time, rules never mixed
 read column ⇔  S_col ≤ S_user  ∧  (C_col & ~C_user) = 0
-read cell   ⇔  its row and its column are readable
-No grant from a company  ⇒  nothing is read from that company.</div>
+read cell   ⇔  (max(S_row, S_col), C_row ∪ C_col) ≼ (S_user, C_user)   =  row readable ∧ column readable
+No clearance at a company  ⇒  nothing is read from that company (no hierarchy).
+
+How it runs (§9): the label check runs once per distinct (S, C) label, not once per row,
+and the result is put into the SQL query, so only allowed rows leave the database.</div>
       <p class="sub" id="source"></p>
     </details>
   </section>
@@ -134,24 +170,156 @@ const lab = c => LABELS[c] ?? c;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => Number(n).toLocaleString();
+const title = s => s.charAt(0) + s.slice(1).toLowerCase();
 
-function chip(name, value, checked, label) {
-  return `<label><input type="checkbox" name="${name}" value="${esc(value)}" ${checked ? "checked" : ""}><span>${esc(label ?? value)}</span></label>`;
-}
-function renderColumns() {
-  $("columns").innerHTML = META.tables[$("table").value].map(c => chip("col", c, true, lab(c))).join("");
+function chip(name, value, checked, label, attrs = "") {
+  return `<label><input type="checkbox" name="${name}" value="${esc(value)}" ${attrs} ${checked ? "checked" : ""}><span>${esc(label ?? value)}</span></label>`;
 }
 const checked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i => i.value);
+const checkedIn = (el, sel) => [...el.querySelectorAll(sel + ":checked")].map(i => i.value);
 
 async function init() {
   META = await (await fetch("/api/meta")).json();
-  $("user").innerHTML = META.users.map(u => `<option>${esc(u)}</option>`).join("");
+  renderQuestionnaire();
+  renderUsers();
   $("table").innerHTML = Object.keys(META.tables).map(t => `<option>${esc(t)}</option>`).join("");
   $("companies").innerHTML = META.companies.map(c => chip("co", c.key, true, c.name)).join("");
   $("source").textContent = `Data: ${META.source}. ${META.date_note}. Demo clock: ${META.companies[0].as_of}.`;
   renderColumns();
 }
 
+/* ---------- 1. Questionnaire ---------- */
+function renderQuestionnaire() {
+  $("q-companies").innerHTML = META.companies.map(c => `
+    <div class="co-block" data-co="${esc(c.key)}">
+      <label class="row" style="gap:8px; font-weight:600; cursor:pointer">
+        <input type="checkbox" class="co-on"> I hold a clearance at ${esc(c.name)}</label>
+      <div class="co-body">
+        <div class="controls">
+          <div><label class="field">Level S</label>
+            <select class="co-level">${META.levels.map(l => `<option value="${l.s}">${esc(l.name)} (${l.s})</option>`).join("")}</select></div>
+          <div style="grid-column: span 2"><label class="field">Channels C</label>
+            <div class="chips">${META.channels.map(ch => chip("", ch, false, ch, 'class="co-ch"')).join("")}</div></div>
+        </div>
+        <div><label class="field" style="margin-bottom:4px">Rules: which regions, which time</label>
+          <p class="muted" style="margin:0 0 8px">Each rule is one region set with one time window. Rules are kept apart:
+            “America, last 7 days” + “Asia, Q3” does not give Asia for the last 7 days.</p>
+          <div class="co-rules" style="display:grid; gap:10px"></div>
+          <button class="ghost co-add" style="margin-top:8px">+ Add another rule</button></div>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".co-block").forEach(block => {
+    block.querySelector(".co-add").onclick = () => addRule(block);
+    addRule(block);
+  });
+}
+
+function addRule(block, rule) {
+  const co = META.companies.find(c => c.key === block.dataset.co);
+  const top = co.groups.filter(g => g.parent === null || g.parent === "GLOBAL");
+  const nations = co.groups.filter(g => g.parent && g.parent !== "GLOBAL");
+  const picked = new Set(rule?.groups ?? []);
+  const kind = rule ? (rule.rolling_days ? "last" : (rule.t_start || rule.t_end) ? "between" : "any") : "any";
+  const el = document.createElement("div");
+  el.className = "rule-box";
+  el.innerHTML = `
+    <div class="row" style="justify-content:space-between"><b class="muted">Rule</b>
+      <button class="link r-del">Remove rule</button></div>
+    <div><div class="chips">${top.map(g => chip("", g.name, picked.has(g.name), title(g.name), 'class="r-g"')).join("")}</div>
+      <details ${nations.some(n => picked.has(n.name)) ? "open" : ""}><summary>or pick single countries</summary>
+        <div class="chips" style="margin-top:8px">${nations.map(g => chip("", g.name, picked.has(g.name), title(g.name), 'class="r-g"')).join("")}</div>
+      </details></div>
+    <div class="time-row">
+      <div><label class="field">Time</label><select class="r-kind">
+        <option value="any">Any time</option><option value="last">Last N days</option><option value="between">Between two dates</option></select></div>
+      <div class="r-last"><label class="field">N days</label><input class="r-days" type="number" min="1" value="${rule?.rolling_days ?? 7}"></div>
+      <div class="r-between"><label class="field">From (inclusive)</label><input class="r-from" type="date" value="${esc(rule?.t_start ?? "")}"></div>
+      <div class="r-between"><label class="field">To (exclusive)</label><input class="r-to" type="date" value="${esc(rule?.t_end ?? "")}"></div>
+    </div>`;
+  const kindSel = el.querySelector(".r-kind");
+  const sync = () => {
+    el.querySelectorAll(".r-last").forEach(x => x.hidden = kindSel.value !== "last");
+    el.querySelectorAll(".r-between").forEach(x => x.hidden = kindSel.value !== "between");
+  };
+  kindSel.value = kind; kindSel.onchange = sync; sync();
+  el.querySelector(".r-del").onclick = () => el.remove();
+  block.querySelector(".co-rules").appendChild(el);
+}
+
+function readAnswer() {
+  const clearances = [];
+  document.querySelectorAll(".co-block").forEach(block => {
+    if (!block.querySelector(".co-on").checked) return;
+    const rules = [...block.querySelectorAll(".rule-box")].map(el => {
+      const kind = el.querySelector(".r-kind").value;
+      return { groups: checkedIn(el, ".r-g"),
+               rolling_days: kind === "last" ? Number(el.querySelector(".r-days").value) : null,
+               t_start: kind === "between" ? el.querySelector(".r-from").value || null : null,
+               t_end: kind === "between" ? el.querySelector(".r-to").value || null : null };
+    });
+    clearances.push({ company: block.dataset.co, s: Number(block.querySelector(".co-level").value),
+                      channels: checkedIn(block, ".co-ch"), rules });
+  });
+  return { name: $("q-name").value, role: $("q-role").value, clearances };
+}
+
+function fillForm(u) {
+  $("q-name").value = u.name; $("q-role").value = u.role;
+  document.querySelectorAll(".co-block").forEach(block => {
+    const held = u.clearances.find(c => c.company === block.dataset.co);
+    block.querySelector(".co-on").checked = !!held;
+    block.querySelector(".co-level").value = held ? held.s : 10;
+    block.querySelectorAll(".co-ch").forEach(i => i.checked = !!held && held.channels.includes(i.value));
+    block.querySelector(".co-rules").innerHTML = "";
+    (held ? held.rules : [null]).forEach(r => addRule(block, r ?? undefined));
+  });
+  $("q-status").className = "muted";
+  $("q-status").textContent = `Editing ${u.name}. Save to update (version ${u.version} → ${u.version + 1}).`;
+  $("q-name").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("q-clear").onclick = () => { $("q-name").value = ""; $("q-role").value = ""; renderQuestionnaire(); $("q-status").textContent = ""; };
+$("q-save").onclick = async () => {
+  const res = await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(readAnswer()) });
+  const data = await res.json();
+  if (!res.ok) { $("q-status").className = "error"; $("q-status").textContent = data.error; return; }
+  META.users = data.users;
+  renderUsers(data.user_id);
+  const u = data.users.find(x => x.user_id === data.user_id);
+  $("q-status").className = "okmsg";
+  $("q-status").textContent = `Saved ${u.name} (version ${u.version}). Pick them in Step 3 to fetch data.`;
+};
+
+/* ---------- 2. User table ---------- */
+function renderUsers(select) {
+  const rows = [];
+  META.users.forEach(u => {
+    const held = u.clearances.length ? u.clearances : [null];
+    held.forEach((c, i) => {
+      const first = i === 0, span = held.length;
+      rows.push(`<tr>
+        ${first ? `<td rowspan="${span}"><b>${esc(u.name)}</b></td><td rowspan="${span}" class="wrap">${esc(u.role)}</td>` : ""}
+        ${c ? `<td>${esc(c.company_name)}</td><td>${esc(c.level)}</td>
+               <td class="wrap">${esc(c.channels.join(", ") || "none")} <span class="muted">(bits ${c.c.toString(2).padStart(META.channels.length, "0")})</span></td>
+               <td class="wrap">${c.rules.map(r => esc(r.text)).join("<br><b class='muted'>or</b> ")}</td>`
+            : `<td colspan="4" class="hid">no clearance at any company</td>`}
+        ${first ? `<td rowspan="${span}" class="num">${u.version}</td>
+                   <td rowspan="${span}"><button class="link" data-edit="${esc(u.user_id)}">Edit</button></td>` : ""}
+      </tr>`);
+    });
+  });
+  $("u-table").innerHTML = rows.join("");
+  document.querySelectorAll("[data-edit]").forEach(b =>
+    b.onclick = () => fillForm(META.users.find(u => u.user_id === b.dataset.edit)));
+  const keep = select ?? $("user").value;
+  $("user").innerHTML = META.users.map(u => `<option value="${esc(u.user_id)}">${esc(u.name)} · ${esc(u.role)}</option>`).join("");
+  if (keep && META.users.some(u => u.user_id === keep)) $("user").value = keep;
+}
+
+/* ---------- 3. Retrieve ---------- */
+function renderColumns() {
+  $("columns").innerHTML = META.tables[$("table").value].map(c => chip("col", c, true, lab(c))).join("");
+}
 $("table").onchange = renderColumns;
 $("all").onclick = () => document.querySelectorAll("input[name=col]").forEach(i => i.checked = true);
 $("none").onclick = () => document.querySelectorAll("input[name=col]").forEach(i => i.checked = false);
@@ -159,13 +327,13 @@ $("go").onclick = run;
 
 async function run() {
   $("status").textContent = "";
-  const body = { user: $("user").value, table: $("table").value, columns: checked("col"),
+  const body = { user_id: $("user").value, table: $("table").value, columns: checked("col"),
                  companies: checked("co"), limit: Number($("limit").value) || 200 };
   const res = await fetch("/api/absorb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json();
   if (!res.ok) { $("status").textContent = data.error; return; }
   renderOverview(data);
-  $("results").innerHTML = data.results.map(r => renderCompany(r, data.requested)).join("");
+  $("results").innerHTML = data.results.map(r => renderCompany(r, data)).join("");
 }
 
 function renderOverview(d) {
@@ -179,19 +347,20 @@ function renderOverview(d) {
   $("overview").innerHTML = `
     <div class="company-head"><h2>${esc(d.user)} asked for ${d.requested.length} column(s) of <code>${esc(d.table)}</code></h2></div>
     <div class="summary">
-      <div class="stat"><b>${granted} / ${rs.length}</b><span>companies granted access</span></div>
+      <div class="stat"><b>${granted} / ${rs.length}</b><span>companies where ${esc(d.user)} holds a clearance</span></div>
       <div class="stat"><b>${fmt(got)}</b><span>rows absorbed, of ${fmt(total)} stored</span></div>
       <div class="stat"><b>${fmt(cells)}</b><span>cells absorbed, of ${fmt(allCells)} requested</span></div>
       <div class="stat"><b>${allCells ? (100 * cells / allCells).toFixed(1) : 0}%</b><span>of requested data left the databases</span></div>
     </div>`;
 }
 
-function renderCompany(r, requested) {
+function renderCompany(r, d) {
+  const requested = d.requested;
   if (!r.granted) {
-    return `<section class="card"><div class="company-head"><h2>${esc(r.company)}</h2><span class="badge no">No grant</span></div>
+    return `<section class="card"><div class="company-head"><h2>${esc(r.company)}</h2><span class="badge no">No clearance</span></div>
       <div class="msg">${esc(r.message)} (${fmt(r.total_rows)} rows stay private.)</div></section>`;
   }
-  const t = r.total_rows, b = r.blocked, ok = r.permitted_rows;
+  const t = r.total_rows, b = r.blocked, ok = r.permitted_rows, lc = r.label_check;
   const pct = n => (100 * n / t) + "%";
   const capped = r.rows.length < ok && r.columns.length;
   const visible = new Set(r.columns);
@@ -201,9 +370,9 @@ function renderCompany(r, requested) {
       : `<td class="hid">hidden</td>`).join("") + "</tr>").join("");
   return `<section class="card">
     <div class="company-head"><h2>${esc(r.company)}</h2>
-      <span class="badge ok">Granted · ${fmt(r.rows.length)} rows absorbed</span></div>
+      <span class="badge ok">Clearance found · ${fmt(r.rows.length)} rows absorbed</span></div>
     <div class="grid2">
-      <div><h3>What ${esc(r.company)} granted you</h3>
+      <div><h3>${esc(d.user)}'s clearance here (from the user table)</h3>
         <ul class="plain"><li>Level: ${esc(r.clearance.level)}</li>
         <li>Channels: ${esc(r.clearance.channels.join(", ") || "none")}</li>
         ${r.clearance.rules.map(x => `<li>Scope: ${esc(x)}</li>`).join("")}</ul></div>
@@ -211,13 +380,14 @@ function renderCompany(r, requested) {
         <div class="bar"><i class="c-ok" style="width:${pct(ok)}"></i><i class="c-lv" style="width:${pct(b.level)}"></i><i class="c-ch" style="width:${pct(b.channels)}"></i><i class="c-rt" style="width:${pct(b.region_or_time)}"></i></div>
         <div class="legend"><span><i class="c-ok"></i>allowed ${fmt(ok)}</span><span><i class="c-lv"></i>level too high ${fmt(b.level)}</span>
           <span><i class="c-ch"></i>missing channel ${fmt(b.channels)}</span><span><i class="c-rt"></i>outside region/time ${fmt(b.region_or_time)}</span></div>
-        ${capped ? `<p class="sub" style="font-size:13px">Showing the first ${fmt(r.rows.length)} (row limit).</p>` : ""}</div>
+        <p class="muted" style="margin:6px 0 0">Label checks: ${fmt(lc.distinct_labels)} distinct labels instead of ${fmt(lc.rows)} rows; ${fmt(lc.passing_labels)} passed.</p>
+        ${capped ? `<p class="muted" style="margin:4px 0 0">Showing the first ${fmt(r.rows.length)} (row limit).</p>` : ""}</div>
       <div><h3>Columns</h3>
         <ul class="plain"><li>Absorbed: ${esc(r.columns.map(lab).join(", ") || "none")}</li>
         ${r.hidden_columns.map(h => `<li>Hidden <b>${esc(lab(h.column))}</b>: ${esc(h.reason)}</li>`).join("")}</ul></div>
     </div>
     ${r.rows.length ? `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
-                    : `<div class="msg">${esc(r.message || "No rows match your permission.")}</div>`}
+                    : `<div class="msg">${esc(r.message || "No rows match your clearance.")}</div>`}
     ${r.sql ? `<details><summary>SQL sent to ${esc(r.file)}</summary><div class="rule" style="margin-top:8px">${esc(r.sql)}\n\n-- params: ${esc(JSON.stringify(r.sql_params))}</div></details>` : ""}
   </section>`;
 }

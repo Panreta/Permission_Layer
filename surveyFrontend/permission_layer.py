@@ -14,6 +14,12 @@ each, never cell by cell (blueprint section 8).
 "Absorb only what is needed": the check is compiled into the SQL query
 (blueprint section 9), and only the columns the user asked for AND may see are
 selected. Rows and columns the user can't see never leave the company database.
+
+The read rule runs once per distinct (S, C) label, not once per row (section 9):
+D label checks, then the database selects rows whose label passed.
+
+The user's clearance (S_user, C_user, rules) comes from the user table
+(user_directory.py), not from the company file.
 """
 
 import sqlite3
@@ -100,19 +106,8 @@ class CompanyDB:
     def has_time(self, table):
         return any(r["name"] == "_t" for r in self.conn.execute(f"PRAGMA table_info({table})"))
 
-    # --- grants (the client's permission) -----------------------------------
-    def clearance(self, user):
-        g = self.conn.execute("SELECT s, c FROM grants WHERE user = ?", (user,)).fetchone()
-        if not g:
-            return None
-        rules = [Rule(r["groups"].split(","), r["t_start"], r["t_end"], r["rolling_days"])
-                 for r in self.conn.execute(
-                     "SELECT groups, t_start, t_end, rolling_days FROM grant_rules WHERE user = ?",
-                     (user,))]
-        return Clearance(user, g["s"], g["c"], rules)
-
-    def users(self):
-        return [r[0] for r in self.conn.execute("SELECT user FROM grants ORDER BY user")]
+    def group_names(self):
+        return [r[0] for r in self.conn.execute("SELECT name FROM groups ORDER BY rowid")]
 
     # --- query building -----------------------------------------------------
     def _scope_sql(self, clr, timed):
@@ -133,17 +128,26 @@ class CompanyDB:
             params += p
         return ("(" + " OR ".join(parts) + ")" if parts else "0"), params
 
-    def absorb(self, user, table, requested, limit=200):
-        """Fetch only the requested columns and rows this user is cleared for."""
+    def absorb(self, user, clr, table, requested, limit=200):
+        """Fetch only the requested columns and rows that clearance `clr` allows.
+
+        `clr` is the user's Clearance for this company (from the user table), or
+        None when the user holds nothing here. No hierarchy: what the user holds
+        at other companies plays no part.
+        """
         if table not in self.tables():
             raise ValueError(f"Unknown table {table!r}")
-        clr = self.clearance(user)
-        total = self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+        # Section 9, "check each distinct label once": many rows share a label,
+        # so group rows by (S, C) and run the read rule on each distinct label.
+        label_counts = self.conn.execute(
+            f"SELECT _s, _c, COUNT(*) FROM {table} GROUP BY _s, _c").fetchall()
+        total = sum(n for _, _, n in label_counts)
         result = {"company": self.name, "file": self.path.name, "table": table,
                   "total_rows": total, "as_of": self.now.isoformat()}
         if clr is None:
             return {**result, "granted": False, "rows": [], "columns": [],
-                    "message": f"{self.name} has not granted {user} any access. Nothing was read."}
+                    "message": f"{user} holds no clearance at {self.name}. Nothing was read."}
 
         timed = self.has_time(table)
         result["clearance"] = {
@@ -169,22 +173,31 @@ class CompanyDB:
                 cols.append(col)
         result.update(granted=True, columns=cols, hidden_columns=hidden)
 
-        scope, scope_params = self._scope_sql(clr, timed)
-        where = f"_s <= ? AND (_c & ~?) = 0 AND {scope}"
-        params = [clr.s, clr.c, *scope_params]
+        # D label checks instead of n row checks. Why a row is blocked = the first
+        # failing check: level, then channels, then region/time.
+        passing = [(s, c) for s, c, _ in label_counts if label_passes(s, c, clr.s, clr.c)]
+        level_blocked = sum(n for s, _, n in label_counts if s > clr.s)
+        channel_blocked = sum(n for s, c, n in label_counts if s <= clr.s and c & ~clr.c)
+        label_ok = total - level_blocked - channel_blocked
+        result["label_check"] = {"distinct_labels": len(label_counts),
+                                 "passing_labels": len(passing), "rows": total}
 
-        # Why rows were blocked (first failing check). Counts only, no row data.
-        b = self.conn.execute(f"""
-            SELECT
-              SUM(CASE WHEN _s > ? THEN 1 ELSE 0 END),
-              SUM(CASE WHEN _s <= ? AND (_c & ~?) != 0 THEN 1 ELSE 0 END),
-              SUM(CASE WHEN _s <= ? AND (_c & ~?) = 0 AND NOT {scope} THEN 1 ELSE 0 END),
-              SUM(CASE WHEN {where} THEN 1 ELSE 0 END)
-            FROM {table}""",
-            [clr.s, clr.s, clr.c, clr.s, clr.c, *scope_params, *params]).fetchone()
-        result["blocked"] = {"level": b[0] or 0, "channels": b[1] or 0,
-                             "region_or_time": b[2] or 0}
-        result["permitted_rows"] = b[3] or 0
+        # Section 9, "filter inside the database": the passing labels and the
+        # region/time rules go into the WHERE clause, so only allowed rows leave.
+        if passing:
+            label_sql = f"(_s, _c) IN (VALUES {', '.join(['(?, ?)'] * len(passing))})"
+            label_params = [v for pair in passing for v in pair]
+        else:
+            label_sql, label_params = "0", []
+        scope, scope_params = self._scope_sql(clr, timed)
+        where = f"{label_sql}\n  AND {scope}"
+        params = [*label_params, *scope_params]
+
+        permitted = self.conn.execute(
+            f"SELECT COUNT(*) FROM {table} WHERE {where}", params).fetchone()[0]
+        result["blocked"] = {"level": level_blocked, "channels": channel_blocked,
+                             "region_or_time": label_ok - permitted}
+        result["permitted_rows"] = permitted
 
         if not cols:
             return {**result, "rows": [], "sql": None,
